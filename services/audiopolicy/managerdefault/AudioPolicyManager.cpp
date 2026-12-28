@@ -4827,11 +4827,18 @@ sp<DeviceDescriptor> AudioPolicyManager::getSeparateSoundSpeaker() const {
     if (mSpeakerPinnedUids.empty()) {
         return nullptr;
     }
+    static const DeviceTypeSet sExternalMediaTypes = [] {
+        DeviceTypeSet types = getAudioDeviceOutAllA2dpSet();
+        const DeviceTypeSet& bleTypes = getAudioDeviceOutAllBleSet();
+        types.insert(bleTypes.begin(), bleTypes.end());
+        types.insert({AUDIO_DEVICE_OUT_WIRED_HEADSET, AUDIO_DEVICE_OUT_WIRED_HEADPHONE,
+                AUDIO_DEVICE_OUT_LINE, AUDIO_DEVICE_OUT_USB_HEADSET,
+                AUDIO_DEVICE_OUT_USB_DEVICE});
+        return types;
+    }();
     // Do not ask the engine for the media device: it reports the speaker as soon as a pinned app
     // is the only one playing.
-    if (mAvailableOutputDevices.getDevicesFromTypes(getAudioDeviceOutAllA2dpSet()).isEmpty()
-            && mAvailableOutputDevices.getDevicesFromTypes(
-                    getAudioDeviceOutAllBleSet()).isEmpty()) {
+    if (mAvailableOutputDevices.getDevicesFromTypes(sExternalMediaTypes).isEmpty()) {
         return nullptr;
     }
     return mAvailableOutputDevices.getDevice(
