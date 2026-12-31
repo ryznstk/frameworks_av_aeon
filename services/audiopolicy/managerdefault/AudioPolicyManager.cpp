@@ -1565,7 +1565,7 @@ status_t AudioPolicyManager::getOutputForAttrInt(
     if (requestedDevice == nullptr && *stream == AUDIO_STREAM_MUSIC
             && getSeparateSoundSpeaker() != nullptr) {
         outputDevices = mEngine->getDevicesForProductStrategy(
-                mEngine->getProductStrategyForAttributes(*resultAttr));
+                mEngine->getProductStrategyForAttributes(*resultAttr, enforceUid(uid)));
     } else {
         outputDevices = mEngine->getOutputDevicesForAttributes(*resultAttr, enforceUid(uid),
                 requestedDevice, false);
